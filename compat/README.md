@@ -6,9 +6,8 @@ v0.0.2 — the Go implementation behind Trillian, Rekor and the
 Certificate Transparency tooling — and requires the two to agree.
 
 `./compat/run.sh` builds both sides, has the Go side write a corpus, and
-replays it against this library. It runs in CI on every push and pull
-request (the `differential` job), so a change that makes this library
-disagree with the reference fails the build.
+replays it against this library. The `differential` CI job checks for
+unexpected differences.
 
 ## What is compared
 
