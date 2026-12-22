@@ -1,6 +1,5 @@
 (lang dune 3.14)
 (name merkle)
-(version 0.1.0)
 
 (generate_opam_files true)
 
@@ -11,9 +10,9 @@
 
 (package
  (name merkle)
- (synopsis "RFC 6962/9162 Merkle trees: inclusion and consistency proofs")
+ (synopsis "Merkle inclusion and consistency proofs for transparency logs")
  (description
-  "The Merkle tree construction used by Certificate Transparency and transparency logs generally (sigstore/Rekor, key transparency, binary transparency): domain-separated leaf/node hashing, audit paths, and the RFC 9162 verification algorithms for inclusion and consistency proofs. Stateless verifiers work against any log; an in-memory append-only log supports proof generation. Functorized over any digestif hash, instantiated for SHA-256. Verified against the Certificate Transparency reference test vectors and differentially tested against the Go reference implementation, transparency-dev/merkle.")
+  "Build an append-only log and verify RFC 6962 inclusion and consistency proofs with the RFC 9162 algorithms. Use the built-in SHA-256 implementation or supply a Digestif hash.")
  (depends
   (ocaml (>= 4.14))
   (digestif (>= 1.0.0))
