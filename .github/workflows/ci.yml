@@ -4,11 +4,17 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore: ["**/*.md"]
   pull_request:
+    paths-ignore: ["**/*.md"]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -24,25 +30,29 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: ${{ matrix.ocaml-compiler }}
-          opam-repositories: |
-            default: https://opam.ocaml.org
-          opam-disable-sandboxing: true
-      - run: opam install . --deps-only --with-test --with-doc
-      - run: opam lint --warnings=@1..999 merkle.opam
-      - run: opam exec -- dune build @all @doc
-      - name: Check generated opam metadata
-        run: git diff --exit-code -- merkle.opam
-      - run: opam exec -- dune runtest
-      - name: Build and install the package
+      - run: opam install . --deps-only --with-test
+      - name: Build API docs and conformance driver
+        if: matrix.ocaml-compiler == '5.4'
         run: |
-          opam exec -- dune build -p merkle @install @runtest @doc
-          opam exec -- dune install --prefix "$RUNNER_TEMP/merkle-install" merkle
+          opam install odoc
+          opam exec -- dune build @doc formal/conformance/check.exe
+      - name: Check generated package metadata
+        if: matrix.ocaml-compiler == '5.4'
+        run: |
+          opam exec -- dune build @opam
+          git diff --exit-code -- merkle.opam
+          opam lint --warnings=@1..999 merkle.opam
+      - run: opam exec -- dune build -p merkle @install @runtest
+      - name: Check package installation
+        if: matrix.ocaml-compiler == '5.4'
+        run: opam exec -- dune install --prefix "$RUNNER_TEMP/merkle-install" merkle
 
   # The oldest versions dune-project admits. Dune 3.14.0 and digestif
   # 1.0.0 are no longer in opam-repository, so they are pinned from their
   # release tags; the rest are the oldest versions it still carries.
   lower-bounds:
     name: Lower bounds
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,13 +72,9 @@ jobs:
         run: |
           opam install dune.3.14.0 digestif.1.0.0 alcotest.1.5.0 qcheck-core.0.25 qcheck-alcotest.0.25
           opam install . --deps-only --with-test
-      - run: opam exec -- dune build @all
-      - run: opam exec -- dune runtest
+      - run: opam exec -- dune build -p merkle @install @runtest
 
-  # Differential test against the Go reference implementation,
-  # transparency-dev/merkle: every root, several thousand proofs byte for
-  # byte, and about 133 000 verifier verdicts on honest and damaged
-  # proofs (compat/README.md).
+  # Compare roots and proofs with transparency-dev/merkle (compat/README.md).
   differential:
     runs-on: ubuntu-latest
     steps:
