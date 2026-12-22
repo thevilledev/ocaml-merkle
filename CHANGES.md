@@ -1,5 +1,6 @@
 # Unreleased
 
+- Added Lean proofs, TLA+ models and a conformance check against the OCaml implementation under `formal/`.
 - `verify_consistency` no longer accepts an old root other than the
   empty tree's, `H("")`, when both sizes are 0. The documented rule —
   from the empty tree, `old_root` must be `empty_root` — was enforced
