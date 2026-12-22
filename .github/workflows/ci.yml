@@ -53,7 +53,8 @@ jobs:
   lower-bounds:
     name: Lower bounds
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    # OCaml 4.14.0's runtime predates GCC 15's default of C23.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
