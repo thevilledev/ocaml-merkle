@@ -46,7 +46,7 @@ does not treat them as failures. Any other disagreement is one.
 Agreeing with Go says nothing about that rule, since Go accepts every
 old root of size 0. So `replay` also checks the rule on its own: any
 query with `old_size = 0` that this library accepts must have `H("")`
-as its old root, whatever Go's verdict. Release 0.1.0 broke the rule
+as its old root, whatever Go's verdict. A pre-release build broke the rule
 for `0 -> 0` and agreed with Go while doing so. A check that compares
 verdicts could not have noticed.
 
