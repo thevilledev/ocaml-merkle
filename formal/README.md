@@ -14,7 +14,7 @@ A **conformance check** replays the executable Lean model against the
 OCaml library. The model is a hand translation, and this is what ties it
 to the code.
 
-Two findings came out of this work. Each is fixed on its own branch
+Two findings came out of this work. Both were fixed before the first release
 (see [Findings](#findings)).
 
 ## What is proved (Lean, `lean/`)
@@ -84,31 +84,30 @@ must be identical, and every verdict the same. They are.
 
 ## Findings
 
-1. **`verify_consistency` accepts any old root from the empty tree to the
+1. **The original `verify_consistency` accepted any old root from the empty tree to the
    empty tree.** The interface says that "from the empty tree, `old_root`
-   must be `empty_root`". The equal-sizes branch runs first, though, so
+   must be `empty_root`". The equal-sizes branch ran first, though, so
    `verify_consistency ~old_size:0 ~old_root:x ~new_size:0 ~new_root:x
-   ~proof:[]` is `true` for every `x`.
+   ~proof:[]` was `true` for every `x`.
    - Lean: `emptyTreeContract_violated`.
    - TLC: `VerifierContracts_empty_bug.cfg`.
    - The Go differential test could not have caught this. Go accepts any
      old root of size 0, so on these queries the two implementations
      agreed, and a check that compares verdicts saw nothing wrong.
-   - Fixed on branch `fix/consistency-empty-tree-root`. That branch also
-     makes the harness check the empty-tree rule independently of Go and
-     adds these queries to its corpus. Against release 0.1.0 it now
+   - The harness now checks the empty-tree rule independently of Go and
+     includes these queries in its corpus. Against the original code it
      reports 42 mismatches. The patch is proved sound and complete in Lean
      (`fixed_sound`, `fixed_complete`, `fixed_meets_contract`) and passes
      every TLC model.
-   - The fix branch's code agrees with the patched model on every
-     conformance check (`conformance 40 fixed`). Against the released
+   - The corrected code agrees with the patched model on every
+     conformance check (`conformance 40 fixed`). Against the original
      model it differs on exactly the 41 `(0, x) → (0, x)` queries in the
      corpus.
 2. **`hash_of_hex` is not injective, as its interface claimed.** The
    `.mli` said that "distinct strings never parse to the same hash", but
    upper and lower case parse alike (Lean: `Hex.hashOfHex_not_injective`).
    The true statement is proved (`Hex.hashOfHex_same_iff`). The
-   documentation is corrected on branch `fix/hash-of-hex-doc`.
+   interface now documents this behavior.
 
 Nothing else was found. The RFC 9162 loops, the RFC 6962 proof generation,
 the array storage and the hex validation are correct as specified.

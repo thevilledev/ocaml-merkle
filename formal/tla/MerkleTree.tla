@@ -101,7 +101,7 @@ ConCore(m, r1, n, r2, proof) ==
               res == ConLoop(fs[1], fs[2], Head(p), Head(p), Tail(p))
           IN res[1] /\ res[2] = 0 /\ res[3] = r1 /\ res[4] = r2
 
-(* verify_consistency as released (0.1.0) *)
+(* verify_consistency before the empty-tree fix *)
 VerifyConsistency(m, r1, n, r2, proof) ==
   IF m < 0 \/ n < m THEN FALSE
   ELSE IF m = n THEN proof = <<>> /\ r1 = r2
